@@ -161,7 +161,7 @@
         <!-- Short Answer Container -->
         <div id="short-container" class="hidden space-y-3">
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="short-input" type="text" autocomplete="off" placeholder="정답을 입력하세요 (예: 마황발표탕, 갈근, 목통)" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <input id="short-input" type="text" autocomplete="off" placeholder="정답을 입력하세요" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
             <button id="short-submit-btn" type="button" class="px-5 py-3 rounded-xl bg-indigo-900 text-white font-semibold text-sm hover:bg-indigo-800 transition shrink-0">
               제출
             </button>
@@ -226,6 +226,14 @@
           </div>
         </div>
       </article>
+
+      <!-- Bottom Prominent Reset Action -->
+      <div class="pt-1">
+        <button id="bottom-reset-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:border-rose-400 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>문제 풀이 기록 초기화</span>
+        </button>
+      </div>
     </section>
 
     <!-- Summary View (Replaces Quiz Panel when active) -->
@@ -1164,6 +1172,8 @@
         isCorrect,
         revealed: !!revealedOnly
       };
+      const inputEl = document.getElementById('short-input');
+      if (inputEl) inputEl.blur();
       saveState();
       render();
     }
@@ -1451,9 +1461,25 @@
     });
 
     document.getElementById('short-input').addEventListener('keydown', (e) => {
+      const filteredIds = getFilteredIds();
+      const q = QUESTIONS.find(item => item.id === filteredIds[state.currentIdx]);
       if (e.key === 'Enter') {
         e.preventDefault();
         document.getElementById('short-submit-btn').click();
+      } else if (q && state.answers[q.id] && e.key === 'ArrowRight' && e.target.selectionStart === e.target.value.length) {
+        if (state.currentIdx < filteredIds.length - 1) {
+          e.preventDefault();
+          e.target.blur();
+          state.currentIdx++;
+          render();
+        }
+      } else if (q && state.answers[q.id] && e.key === 'ArrowLeft' && e.target.selectionStart === 0) {
+        if (state.currentIdx > 0) {
+          e.preventDefault();
+          e.target.blur();
+          state.currentIdx--;
+          render();
+        }
       }
     });
 
@@ -1521,6 +1547,9 @@
     // Reset Modal
     const resetModal = document.getElementById('reset-modal');
     document.getElementById('reset-open-btn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+    });
+    document.getElementById('bottom-reset-btn').addEventListener('click', () => {
       resetModal.classList.remove('hidden');
     });
     document.getElementById('reset-cancel-btn').addEventListener('click', () => {
