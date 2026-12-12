@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사상의학Ⅱ 9~15주차 기출·퀴즈 인터랙티브 문제풀이</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .hl-mark {
+      background-color: #fef08a;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .hl-blue {
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .hl-red {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-900 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
+          사상
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">사상의학Ⅱ 9~15주차 기출·퀴즈</h1>
+          <p class="text-xs text-slate-500 truncate">총 41문항 · 20·21 기출 + 15주차·21 자체 퀴즈 (써머리 근거 수록)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200" role="group" aria-label="풀이 모드">
+          <button id="mode-study-btn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-900 shadow-sm transition">
+            학습 모드
+          </button>
+          <button id="mode-exam-btn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">
+            실전 모드
+          </button>
+        </div>
+
+        <button id="shuffle-btn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 flex items-center gap-1 transition" title="현재 필터 문항 섞기">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>셔플</span>
+        </button>
+
+        <button id="summary-open-btn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 transition">
+          성적 요약
+        </button>
+
+        <button id="reset-open-btn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition">
+          초기화
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="border-t border-slate-100 bg-slate-50/80">
+      <div class="max-w-5xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto" id="filter-bar">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left / Primary Quiz Panel -->
+    <section class="lg:col-span-8 flex flex-col gap-4" id="quiz-view">
+      <!-- Progress & Status Strip -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+          <span id="progress-label">문항 1 / 41</span>
+          <div class="flex items-center gap-3">
+            <span class="text-emerald-700" id="score-correct">정답 0</span>
+            <span class="text-rose-600" id="score-wrong">오답 0</span>
+            <span class="text-amber-600" id="score-bookmark">★ 0</span>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-700 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+        <p class="text-base font-bold text-slate-800 mb-1" id="empty-state-title">해당 조건의 문항이 없습니다.</p>
+        <p class="text-sm text-slate-500 mb-4" id="empty-state-desc">다른 단원이나 전체 문항을 선택해 보세요.</p>
+        <button id="empty-reset-filter-btn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-900 text-white hover:bg-indigo-800 transition">
+          전체 41문항 보기
+        </button>
+      </div>
+
+      <!-- Active Question Card -->
+      <article id="question-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm fade-in">
+        <!-- Top Meta Row -->
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="q-unit-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-100"></span>
+            <span id="q-source-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"></span>
+            <span id="q-type-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600"></span>
+            <span id="q-trap-badge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">오답·충돌 주의</span>
+          </div>
+          <button id="bookmark-btn" type="button" class="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-amber-500 hover:border-amber-300 transition shrink-0" aria-label="북마크 토글" title="북마크 저장">
+            <svg id="bookmark-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+          </button>
+        </div>
+
+        <!-- Question Stem -->
+        <div id="q-stem" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-4 whitespace-pre-line"></div>
+
+        <!-- Extra Passage / Box if present -->
+        <div id="q-box" class="hidden mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-relaxed whitespace-pre-line"></div>
+
+        <!-- MCQ Options Container -->
+        <div id="mcq-container" class="space-y-2.5"></div>
+
+        <!-- Short Answer Container -->
+        <div id="short-container" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="short-input" type="text" autocomplete="off" placeholder="정답을 입력하세요 (예: 마황발표탕, 갈근, 목통)" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <button id="short-submit-btn" type="button" class="px-5 py-3 rounded-xl bg-indigo-900 text-white font-semibold text-sm hover:bg-indigo-800 transition shrink-0">
+              제출
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>띄어쓰기·한자 표기 없이 핵심어만 입력해도 자동 채점됩니다.</span>
+            <button id="short-reveal-btn" type="button" class="text-indigo-700 font-semibold hover:underline">
+              정답 바로 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- Self-grade override for short answer -->
+        <div id="self-grade-bar" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-amber-900">주관식 표기 차이로 오답 처리되었나요? 자가 채점으로 변경할 수 있습니다.</span>
+          <div class="flex items-center gap-2">
+            <button id="self-mark-correct-btn" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">정답 처리</button>
+            <button id="self-mark-wrong-btn" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">오답 유지</button>
+          </div>
+        </div>
+
+        <!-- Feedback & Summary Evidence Box -->
+        <div id="feedback-box" class="hidden mt-5 rounded-xl border p-4 fade-in">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span id="feedback-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold"></span>
+              <span id="feedback-answer-text" class="text-sm font-bold text-slate-900"></span>
+            </div>
+          </div>
+
+          <div id="feedback-warning" class="hidden mb-3 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 leading-relaxed"></div>
+
+          <div class="mt-2 pt-2.5 border-t border-slate-200/80">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              <span id="evidence-title" class="text-sm font-extrabold text-slate-900"></span>
+              <span id="evidence-loc" class="text-xs font-bold text-indigo-700"></span>
+            </div>
+            <ul id="evidence-list" class="space-y-1.5 text-sm text-slate-700 leading-relaxed list-disc pl-4"></ul>
+          </div>
+        </div>
+
+        <!-- Card Navigation Footer -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button id="prev-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 disabled:opacity-40 transition">
+            ← 이전
+          </button>
+
+          <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-400">
+            <span>단축키:</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">1-5</kbd>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">← →</kbd>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-mono">Enter</kbd>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="exam-finish-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition">
+              채점하기
+            </button>
+            <button id="next-btn" type="button" class="px-4 py-2 rounded-xl bg-indigo-900 text-white text-sm font-semibold hover:bg-indigo-800 disabled:opacity-40 transition">
+              다음 →
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Summary View (Replaces Quiz Panel when active) -->
+    <section class="hidden lg:col-span-8 flex flex-col gap-4 fade-in" id="summary-view">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">학습 결과 요약</h2>
+            <p class="text-xs text-slate-500 mt-0.5">전체 41문항 기준 풀이 현황 및 단원별 정답률</p>
+          </div>
+          <button id="summary-back-btn" type="button" class="px-4 py-2 rounded-xl bg-indigo-900 text-white text-sm font-semibold hover:bg-indigo-800 transition">
+            문제로 돌아가기
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-semibold text-slate-500">풀이 완료</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1" id="sum-answered">0 / 41</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs font-semibold text-emerald-700">정답</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="sum-correct">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-xs font-semibold text-rose-700">오답</div>
+            <div class="text-2xl font-extrabold text-rose-700 mt-1" id="sum-wrong">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+            <div class="text-xs font-semibold text-indigo-700">정답률</div>
+            <div class="text-2xl font-extrabold text-indigo-900 mt-1" id="sum-rate">0%</div>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-extrabold text-slate-800 mb-3">단원별 정답률</h3>
+        <div id="unit-stats-list" class="space-y-3 mb-6"></div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-100">
+          <button id="retry-wrong-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
+            오답 문항만 다시 풀기
+          </button>
+          <button id="retry-bookmark-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 transition">
+            북마크 문항만 풀기
+          </button>
+          <button id="retry-trap-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            함정·충돌 문항만 복습
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Question Grid Navigator -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-extrabold text-slate-900">문항 내비게이터</h2>
+          <span class="text-xs font-semibold text-slate-500" id="nav-count-label">41문항</span>
+        </div>
+        <div id="question-grid" class="grid grid-cols-7 sm:grid-cols-9 lg:grid-cols-6 gap-1.5"></div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>정답</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>오답</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-200 inline-block"></span>선택됨(실전)</span>
+          <span class="inline-flex items-center gap-1"><span class="text-amber-500 font-bold">★</span>북마크</span>
+        </div>
+      </div>
+
+      <!-- Quick Study Tips Card -->
+      <div class="bg-indigo-950 text-indigo-50 rounded-2xl p-4 shadow-sm">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-300 mb-2">시험 직전 체크포인트</h3>
+        <ul class="space-y-1.5 text-xs leading-relaxed text-indigo-100">
+          <li>• <strong>21 기말 퀴즈 캡처 오답 4건</strong>: 건율제조탕, 갈근나복자탕, 鳩尾 뭉침(틀림), 대변 매끄럽고 큼(옳음).</li>
+          <li>• <strong>복기본 충돌 1건</strong>: 태음인 몽설병(20 기말 12 / 21 기말 2) 원문(가·나·다) vs 별도기재(가·나·다·라) 모두 숙지.</li>
+          <li>• <strong>범위 외 12문항</strong>: 1~7주차 범위(중간 기출 8 + 21 중간 퀴즈 4)는 본 퀴즈에서 제외됨.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 fade-in">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1.5">풀이 기록을 초기화할까요?</h3>
+      <p class="text-sm text-slate-600 mb-4">모든 정답·오답 기록이 삭제됩니다. 북마크는 유지하거나 함께 지울 수 있습니다.</p>
+      <div class="flex flex-col gap-2">
+        <button id="reset-answers-only-btn" type="button" class="w-full py-2 rounded-xl bg-indigo-900 text-white text-sm font-semibold hover:bg-indigo-800 transition">
+          풀이 기록만 초기화 (북마크 유지)
+        </button>
+        <button id="reset-all-btn" type="button" class="w-full py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
+          풀이 기록 + 북마크 모두 초기화
+        </button>
+        <button id="reset-cancel-btn" type="button" class="w-full py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+          취소
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg fade-in"></div>
+
+  <script>
+    const UNITS = [
+      { id: 'u1', short: '1. 소음인', name: '1. 소음인 병증론' },
+      { id: 'u2', short: '2. 소양인', name: '2. 소양인 처방·병증론' },
+      { id: 'u3', short: '3. 태음인 표병', name: '3. 태음인 표병·위완한증' },
+      { id: 'u4', short: '4. 태음인 리병', name: '4. 태음인 리병·범론·처방' },
+      { id: 'u5', short: '5. 태양인', name: '5. 태양인 병증론·약물·완실무병' },
+      { id: 'u6', short: '6. 방제·임상', name: '6. 약물 방제론·임상질환' }
+    ];
+
+    const QUESTIONS = [
+      // ==================== 1. 소음인 병증론 (10) ====================
+      {
+        id: 1, unit: 'u1', type: 'mcq', source: '20 중간 1 / 21 중간 1',
+        stem: '다음 보기 중 해당 체질과 병증명의 연결이 옳지 않은 것은?',
+        options: ['소음인–울광병', '소음인–망양병', '소양인–망음병', '소양인–결흉병', '소양인–궐음병 (21 중간 4번)'],
+        answerIndex: 4,
+        answerText: '⑤ 소양인–궐음병 (21 중간 4번)',
+        evTitle: '★ 소음인 표열병 — 태양병 궐음증', evLoc: '[14주차 p.2·4, 15주차 p.8~9]',
+        evidence: [
+          '<span class="hl-mark">궐음증은 소양인이 아니라 소음인(태양병 궐음증)</span> 병증.',
+          '소음인 태양상풍(오한·발열·발한)이 여러 날 대치하며 풀리지 못하고 진행 → <span class="hl-blue">수족냉증, 소복통, 소복번만, 설권낭축(혀가 말림)</span>.',
+          '치방: <span class="hl-blue">삼유탕, 인삼오수유탕, 팔물군자탕, 파두</span> (예방: 황기계지탕, 팔물군자탕).'
+        ]
+      },
+      {
+        id: 2, unit: 'u1', type: 'short', source: '20 중간 주관식 1 / 21 중간 16',
+        stem: '소음인이 오한·발열·발한의 태양상풍 증상이 풀리지 못하고 수족냉증, 소복통, 소복번만, 설권낭축(혀가 말림)으로 진행되어 삼유탕·인삼오수유탕·팔물군자탕·파두로 치료한다. 이 병증명은?',
+        acceptedAnswers: ['태양병궐음증', '궐음증', '소음인태양병궐음증', '궐음병'],
+        answerText: '태양병 궐음증',
+        evTitle: '★ 소음인 표열병 — 태양병 궐음증', evLoc: '[14주차 p.2·4, 15주차 p.8~9]',
+        evidence: [
+          '소음인 태양상풍이 풀리지 못하고 진행 → <span class="hl-blue">수족냉증, 소복통, 소복번만, 설권낭축(혀가 말림)</span>.',
+          '치방: <span class="hl-blue">삼유탕, 인삼오수유탕, 팔물군자탕, 파두</span>.'
+        ]
+      },
+      {
+        id: 3, unit: 'u1', type: 'mcq', source: '21 중간 2',
+        stem: '다음 환자에게 가장 적절한 처방은?',
+        box: '가. 항상 거처하기만 하고 나아가는 것이 어렵다.\n나. 평소 소심하고 자주 불안한 마음이 생긴다.\n다. 두통과 발열, 대변을 못 본 지 2~3일, 극심한 번조에 소변이 적삽한 양상을 보인다.',
+        options: ['천궁계지탕', '향사양위탕', '황기계지부자탕', '십이미관중탕', '독삼팔물탕'],
+        answerIndex: 2,
+        answerText: '③ 황기계지부자탕',
+        evTitle: '★ 소음인 양명병 한다망양증', evLoc: '[14주차 p.2]',
+        evidence: [
+          '두통·발열·다한·변비(2~3일) + <span class="hl-mark">소변량이 줄고 색이 짙어짐(小便赤澁)</span>.',
+          '치방: 급히 파두 1알 투여 後 → <span class="hl-blue">황기계지부자탕, 인삼계지부자탕</span> (<span class="hl-red">소음인 소변량 감소 시 부자!</span>).'
+        ]
+      },
+      {
+        id: 4, unit: 'u1', type: 'mcq', source: '21 중간 5',
+        stem: '불안정한 마음으로 치우치지 않도록 성정 관리가 필요한 체질의 환자가 6~7일 전부터 발열과 하복부 불편감, 안절부절한 증상을 호소한다. 땀은 거의 나지 않고 소변도 평상시와 유사하다. 가장 적절한 처방은?',
+        options: ['향사양위탕', '팔물군자탕', '황기계지부자탕', '인진귤피탕', '강출관중탕'],
+        answerIndex: 1,
+        answerText: '② 팔물군자탕',
+        evTitle: '★ 소음인 표열병 — 울광증 · 하초축혈증', evLoc: '[14주차 p.1~2, 11주차 p.19]',
+        evidence: [
+          '<span class="hl-blue">하초축혈증</span>: 발열·하복부 불편·미친 것 같은 증세·소변자이 → <span class="hl-mark">천궁계지탕, 황기계지탕, 팔물군자탕</span> (아랫배 단단하면 곽향정기산·향사양위탕).',
+          '<span class="hl-blue">울광증·열입혈실</span>: 소음인 보명지주 확보 = <span class="hl-mark">승양익기(보중익기탕·승양익기탕)</span>.'
+        ]
+      },
+      {
+        id: 5, unit: 'u1', type: 'mcq', source: '21 중간 퀴즈 5',
+        stem: '낭희심락을 경계해야 할 40세 여성이 미친 것 같이 횡설수설한다. 태양병 표증이 아직 남아 身熱, 번뇌, 오한하고 땀 나지 않는 경우 치법은?',
+        options: ['리음강기', '온위강음', '승양익기', '건비강음'],
+        answerIndex: 2,
+        answerText: '③ 승양익기',
+        evTitle: '★ 소음인 표열병 — 울광증 · 열입혈실', evLoc: '[14주차 p.1~2, 11주차 p.19]',
+        evidence: [
+          '소음인 보명지주(양난지기) 확보 치법 = <span class="hl-mark">승양익기(보중익기탕·승양익기탕)</span>.',
+          '낭희심락(浪喜深樂)은 소음인이 경계해야 할 성정 편향.'
+        ]
+      },
+      {
+        id: 6, unit: 'u1', type: 'mcq', source: '21 중간 퀴즈 6',
+        stem: '소음인 표병에서 양명병 위가실 증상이 나타나 대변이 안 나오고 潮熱, 微喘, 直視, 狂言을 치료하는 처방은?',
+        options: ['십전대보탕', '독삼팔물군자탕', '천궁계지탕', '궁귀향소산'],
+        answerIndex: 1,
+        answerText: '② 독삼팔물군자탕',
+        evTitle: '★ 소음인 양명병 위가실 불갱의 발광증', evLoc: '[14주차 p.1]',
+        evidence: [
+          '리열로 인한 <span class="hl-blue">발광·조열·섬어</span> + 대변불통.',
+          '치방: <span class="hl-mark">파두(先, 전립) → 독삼팔물군자탕(後)</span>.',
+          '<span class="hl-red">소음인에서 안에 콱 맺혔다 → 무조건 파두!</span> (소양인은 백호탕류).'
+        ]
+      },
+      {
+        id: 7, unit: 'u1', type: 'mcq', source: '21 중간 퀴즈 9',
+        stem: '소음인 표병에서 양명병 위가실처럼 대변을 못 보는 경우에 단방약으로 사용할 수 있는 약물은?',
+        options: ['부자', '천궁', '계지', '파두'],
+        answerIndex: 3,
+        answerText: '④ 파두',
+        evTitle: '★ 소음인 양명병 위가실 불갱의 발광증', evLoc: '[14주차 p.1]',
+        evidence: [
+          '치방: <span class="hl-mark">파두(先, 전립) → 독삼팔물군자탕(後)</span>.',
+          '<span class="hl-red">소음인에서 안에 콱 맺혀 대변불통 → 단방 파두!</span>'
+        ]
+      },
+      {
+        id: 8, unit: 'u1', type: 'mcq', source: '20 중간 8 / 21 중간 6',
+        stem: '소음인 태음병으로 옳은 내용을 모두 고르시오.',
+        box: '가. 복통·설사에 구갈·심번·신체통(입마름·두통) 동반.\n나. 태음병은 자리증, 비만증, 황달증, 부종증 등으로 분류.\n다. 장궐증은 조증과 궐증이 동반되어 관계부자이중탕 처방.\n라. 음독증은 초기 미치료로 발생하며 인삼계피탕 처방.',
+        options: ['가, 나', '가, 다', '나, 다', '나, 라', '나, 다, 라'],
+        answerIndex: 3,
+        answerText: '④ 나, 라',
+        evTitle: '★ 소음인 리한병 — 음독 · 장궐 · 장결', evLoc: '[14주차 p.3~4]',
+        evidence: [
+          '<span class="hl-blue">음독증</span>: 두들겨 맞은 듯한 근육통, 수족냉, <span class="hl-mark">설사해도 갈증 無</span>(가 오답) → <span class="hl-blue">인삼계피탕</span>(라 정답).',
+          '<span class="hl-blue">장궐증</span>: 원래 치방은 <span class="hl-mark">사역탕·삼유탕</span>(다 오답), <span class="hl-blue">예방 = 관계부자이중탕·오수유부자이중탕</span>.'
+        ]
+      },
+      {
+        id: 9, unit: 'u1', type: 'mcq', source: '21 중간 8',
+        stem: '흉곽이 작고 둔부가 발달하며 내성적·추위·설사가 잦은 환자가 뇌경색 후 자꾸 자려고만 하며 매일 2~3회 설사, 수족냉·오한·골절통·심번·입 쓰고 마르나 물 먹기 힘든 증상을 보인다. 적절한 처방은?',
+        options: ['관계부자이중탕', '곽향정기산', '파두단', '팔물군자탕', '황기계지탕'],
+        answerIndex: 0,
+        answerText: '① 관계부자이중탕',
+        evTitle: '★ 소음인 리한병 — 장궐증 예방 및 치료', evLoc: '[14주차 p.3~4]',
+        evidence: [
+          '<span class="hl-blue">장궐증</span>: 欲吐不吐·心煩·但欲寐(자꾸 자려 함).',
+          '예방·관리 치방: <span class="hl-mark">관계부자이중탕, 오수유부자이중탕</span>.'
+        ]
+      },
+      {
+        id: 10, unit: 'u1', type: 'short', source: '20 중간 17 / 21 중간 17',
+        stem: '보명지주가 양난지기인 체질인이 명치 아래 오른쪽이 단단히 굳어 파두여의단 등으로 치료하였으나 예후가 좋지 않았다. 이 병증은?',
+        acceptedAnswers: ['장결증', '장결', '臟結證', '臟結'],
+        answerText: '장결증(臟結證)',
+        evTitle: '★ 소음인 리한병 — 장결증(不治)', evLoc: '[14주차 p.3~4]',
+        evidence: [
+          '소음인(보명지주=양난지기)의 <span class="hl-mark">心下結硬</span>(명치 아래 오른쪽 단단히 굳음).',
+          '파두여의단 투여해도 예후가 매우 불량(不治 범주).'
+        ]
+      },
+
+      // ==================== 2. 소양인 처방 및 병증론 (9) ====================
+      {
+        id: 11, unit: 'u2', type: 'short', source: '20 중간 5·19·20 / 21 중간 20',
+        stem: '구고·인건·흉협만·한열왕래를 보이는 소양인 소양상풍증 대표 처방으로 "삼신산불사약(삼신산 신묘약)"이라 불리며 강활·독활·시호·전호·형개·방풍·지골피·적복령·생지황·차전자로 구성된 처방은?',
+        acceptedAnswers: ['형방패독산'],
+        answerText: '형방패독산',
+        evTitle: '★ 소양상풍증 — 형방패독산', evLoc: '[9주차 p.1·3, 14주차 p.7, 15주차 p.6]',
+        evidence: [
+          '<span class="hl-mark">삼신산불사약</span>, 소양상풍증 대표방, 구고·인건·흉협만·한열왕래.',
+          '한열왕래 재발 시 약을 부족하게 쓰면 결흉으로 진행.',
+          '진행 순서: <span class="hl-blue">형방패독산 → 형방도적산(결흉 치중) → 형방사백산(내열·음허 심화)</span>.'
+        ]
+      },
+      {
+        id: 12, unit: 'u2', type: 'mcq', source: '20 중간 ?? / 21 중간 3',
+        stem: '소양인의 양기가 등과 등성마루에 갇혀 설사가 발생하며 점차 음이 없어진다는 의미를 가지는 이 병증은?',
+        options: ['망양증', '울광증', '궐음증', '소음증', '망음증'],
+        answerIndex: 4,
+        answerText: '⑤ 망음증',
+        evTitle: '★ 소양인 표한병 — 망음병', evLoc: '[14주차 p.4~5, 15주차 p.14]',
+        evidence: [
+          '소양인 양기가 등·등성마루에 갇혀 설사하며 음이 점차 소진(<span class="hl-blue">비양 성·신음 부족</span>).',
+          '<span class="hl-mark">신열두통망음</span>(설사+두통·갈증·심번) / <span class="hl-mark">신한복통망음</span>(몸 참+복통·설사).'
+        ]
+      },
+      {
+        id: 13, unit: 'u2', type: 'mcq', source: '21 중간 4',
+        stem: '소양인 망음병에 대한 설명으로 옳은 것을 모두 고른 것은?',
+        box: '가. 평소 몸이 차고 설사를 자주 하는 경향이 많다.\n나. 비양이 성하고 신음이 부족해 발생한다.\n다. 신열두통망음은 설사에 두통·갈증·심번이 동반된다.\n라. 신한복통망음은 땀·헛구역질·음수욕토 증상을 보인다.',
+        options: ['가, 나', '가, 다', '나, 다', '나, 라', '가, 나, 다'],
+        answerIndex: 4,
+        answerText: '⑤ 가, 나, 다',
+        evTitle: '★ 소양인 표한병 — 망음병', evLoc: '[14주차 p.4~5, 15주차 p.14]',
+        evidence: [
+          '<span class="hl-mark">신열두통망음</span>: 설사 + 두통·갈증·심번.',
+          '<span class="hl-mark">신한복통망음</span>: 몸이 차고 복통·설사 (라의 "땀·헛구역질·음수욕토"는 <span class="hl-red">결흉증</span>이므로 오답).'
+        ]
+      },
+      {
+        id: 14, unit: 'u2', type: 'mcq', source: '21 중간 퀴즈 7',
+        stem: '30세 소양인 남자가 하루 동안 4번 설사를 하여 병원에 왔다. 몸이 차고 배가 아프다고 한다. 진단은?',
+        options: ['망음증', '소양상풍증', '망양증', '울광증'],
+        answerIndex: 0,
+        answerText: '① 망음증 (신한복통망음)',
+        evTitle: '★ 소양인 표한병 — 신한복통망음', evLoc: '[14주차 p.4~5, 15주차 p.14]',
+        evidence: [
+          '소양인의 <span class="hl-mark">몸이 차고 복통·설사</span> = 신한복통망음(망음증).'
+        ]
+      },
+      {
+        id: 15, unit: 'u2', type: 'mcq', source: '21 중간 15',
+        stem: '평소 일처리가 빠르고 능숙하며 용감·대담한 50대 여성이 변비와 섬어로 내원하였다. 최근 두통·신열이 3~4일 지속된 후 오한이 잠시 반복되었다. 가장 적절한 처방은?',
+        options: ['팔물군자탕', '향사양위탕', '십이미관중탕', '지황백호탕', '형방패독산'],
+        answerIndex: 3,
+        answerText: '④ 지황백호탕',
+        evTitle: '★ 소양인 흉격열증·양명병 — 지황백호탕', evLoc: '[9주차 p.1~3, 14주차 p.5~6, 15주차 p.14~15]',
+        evidence: [
+          '<span class="hl-blue">석고·생지황·지모·방풍·독활</span> 구성.',
+          '소양인 흉격열증에서 <span class="hl-mark">변비 1일 이상</span>(1일 이내=형방사백산), 섬어·두통·신열 시 처방.'
+        ]
+      },
+      {
+        id: 16, unit: 'u2', type: 'short', source: '20 중간 주관식 4 / 21 중간 19',
+        stem: '소양인 원문 빈칸에 공통으로 들어갈 병증은?',
+        box: '① ( )者 病人胸次 不能寬遠闊達 … 大腸淸陽 上升之氣 自不快足 …\n② 熱氣上騰 胸中煩躁 舌赤唇紅 此渴 引飮常多 小便數而少 病屬上焦 謂之 ( )',
+        acceptedAnswers: ['소갈', '소갈증', '소갈병', '消渴', '消渴證'],
+        answerText: '소갈(消渴)',
+        evTitle: '★ 소양인 소갈증 (상소·중소·하소 3형제)', evLoc: '[9주차 p.2~3, 11주차 p.10, 14주차 p.6·14]',
+        evidence: [
+          '<span class="hl-blue">上消</span>: 위국 청양 상승 부족 → <span class="hl-blue">양격산화탕</span>.',
+          '<span class="hl-blue">中消</span>: 대장국 청양 상승 부족 → <span class="hl-blue">인동등지골피탕</span>.',
+          '<span class="hl-blue">下消</span>: 청양 소진, <span class="hl-mark">기름같이 탁한 소변·腿膝故細(다리 마름)</span> → <span class="hl-mark">숙지황고삼탕</span>.'
+        ]
+      },
+      {
+        id: 17, unit: 'u2', type: 'mcq', source: '21 중간 퀴즈 1',
+        stem: '60세 소양인 남자가 갈증이 심하여 병원에 왔다. 기름 같이 탁한 소변이 나오며, 다리가 계속 말라간다고 한다. 치방은?',
+        options: ['숙지황고삼탕', '양격산화탕', '인동등지골피탕', '형방지황탕'],
+        answerIndex: 0,
+        answerText: '① 숙지황고삼탕',
+        evTitle: '★ 소양인 소갈증 — 하소(下消)', evLoc: '[9주차 p.2~3, 14주차 p.6]',
+        evidence: [
+          '소양인 <span class="hl-blue">下消</span>: <span class="hl-mark">기름같이 탁한 소변·腿膝故細(다리 마름)</span> → <span class="hl-mark">숙지황고삼탕</span>.'
+        ]
+      },
+      {
+        id: 18, unit: 'u2', type: 'mcq', source: '21 중간 10',
+        stem: '소양인 여자. 구역감이 있고 오후에 발생하는 열과 등이 차가운 증상이 있다. 적절한 진단과 처방 조합은?',
+        options: ['음허오열증–지황백호탕', '음허오열증–십이미지황탕', '소양상풍증–형방패독산', '망음증–형방지황탕'],
+        answerIndex: 1,
+        answerText: '② 음허오열증–십이미지황탕',
+        evTitle: '★ 소양인 음허오열증', evLoc: '[9주차 p.2~3, 14주차 p.6~7, 15주차 p.9]',
+        evidence: [
+          '오후 발열 + 등 냉감(음허오열증) → <span class="hl-mark">십이미지황탕</span> (육미지황탕 변방 독활지황탕과 구분).'
+        ]
+      },
+      {
+        id: 19, unit: 'u2', type: 'mcq', source: '21 중간 퀴즈 10',
+        stem: '소양인 병증 중 중풍(中風)과 같은 속(屬)은?',
+        options: ['결흉(結胸)', '부종(浮腫)', '이질(痢疾)', '토혈(血)'],
+        answerIndex: 3,
+        answerText: '④ 토혈(血)',
+        evTitle: '★ 소양인 중풍 분류 및 관리', evLoc: '[11주차 p.18]',
+        evidence: [
+          '소양인 <span class="hl-mark">중풍은 토혈·복통·구토·식체비만과 같은 류(屬)</span>로 봄.',
+          '초기 양격산화탕, 이후 형방지황탕·도적강기탕으로 음청지기 확보(보리·녹두).'
+        ]
+      },
+
+      // ==================== 3. 태음인 표병 · 위완한증 (7) ====================
+      {
+        id: 20, unit: 'u3', type: 'short', source: '20 기말 16 / 20 기말 18',
+        stem: '태음인 표병으로 머리와 허리에 통증, 열, 뼈마디가 쑤시고 다발성 동통과 천증을 동반한다(桔梗 3錢, 麻黃 1.5錢, 麥門冬·黃芩·杏仁 各 1錢 / 50세 태음인 남성 다발성 동통). 적절한 처방은?',
+        acceptedAnswers: ['마황발표탕'],
+        answerText: '마황발표탕',
+        evTitle: '★ 태음인 배추표병 — 마황발표탕', evLoc: '[9주차 p.4~5·7, 10주차 p.2, 14주차 p.8]',
+        evidence: [
+          '태음인 태양병증 특징: 소음·소양인과 달리 <span class="hl-mark">身疼腰痛·骨節皆痛 등 다발성 동통 + 喘證</span> (영혈생리 부조).',
+          '처방: <span class="hl-blue">마황발표탕</span> (길경 3돈, 마황 1.5돈, 맥문동·황금·행인 각 1돈).'
+        ]
+      },
+      {
+        id: 21, unit: 'u3', type: 'mcq', source: '21 기말 퀴즈 6',
+        stem: '태음인에서 볼 수 있는 태양병증 형태가 소음인, 소양인과 구별되는 점은?',
+        options: ['骨節皆痛', '目眩', '自汗', '耳聾'],
+        answerIndex: 0,
+        answerText: '① 骨節皆痛',
+        evTitle: '★ 태음인 배추표병 — 태양병증 감별', evLoc: '[9주차 p.4~5, 14주차 p.8]',
+        evidence: [
+          '태음인 태양병증은 소음·소양인과 달리 <span class="hl-mark">身疼腰痛·骨節皆痛(다발성 동통) + 喘證</span>이 특징.'
+        ]
+      },
+      {
+        id: 22, unit: 'u3', type: 'short', source: '20 기말 5',
+        stem: '20대 태음인 여성이 감기에 걸렸다. 이마와 눈썹까지 땀이 나지만 한 차례 땀으로 병이 해소되지 않고 며칠간 땀과 궐증이 반복되었다. 적절한 처방은?',
+        acceptedAnswers: ['웅담산', '한다열소탕'],
+        answerText: '웅담산 (한다열소탕 가 제조 가능)',
+        evTitle: '★ 태음인 한궐증(장감병)', evLoc: '[9주차 p.5·7, 10주차 p.1~2, 14주차 p.9]',
+        evidence: [
+          '발열과 궐증이 4~5일 주기로 교대 반복, 6~7회 거쳐 약 20일 지속 → <span class="hl-mark">장감병("40일통", "무한건병")</span>.',
+          '치방: <span class="hl-blue">웅담산</span>, <span class="hl-blue">한다열소탕</span>(가 제조). 설사(滑)=건율·의이 / 변비(燥)=갈근·대황.'
+        ]
+      },
+      {
+        id: 23, unit: 'u3', type: 'short', source: '20 기말 17',
+        stem: '한궐과 신열이 6~7일 나타나고 병이 낫기까지 20일이 걸려 "40일통" 또는 "무한건병"이라 불리는 병증은? (웅담산, 열다한소탕 사용 가능)',
+        acceptedAnswers: ['장감병', '長感病', '한궐증'],
+        answerText: '장감병(長感病)',
+        evTitle: '★ 태음인 한궐증(장감병)', evLoc: '[9주차 p.5·7, 10주차 p.1~2, 14주차 p.9]',
+        evidence: [
+          '발열·궐증 교대 반복으로 약 20일 지속 → <span class="hl-mark">장감병("40일통", "무한건병")</span>.'
+        ]
+      },
+      {
+        id: 24, unit: 'u3', type: 'mcq', source: '20 기말 3',
+        stem: '태음인이 겁심(怯心)을 조절 못해서 생기는 대병은?',
+        options: ['문란', '정충(怔忡)'],
+        answerIndex: 1,
+        answerText: '② 정충(怔忡)',
+        evTitle: '★ 태음인 위완한증 — 겁심과 정충', evLoc: '[9주차 p.8~9, 14주차 p.9, 15주차 p.12]',
+        evidence: [
+          '태음인이 <span class="hl-mark">겁심(怯心)</span>을 조절 못하면 <span class="hl-blue">정충(怔忡)</span> 발생. (나머지 선지는 복기 미상)'
+        ]
+      },
+      {
+        id: 25, unit: 'u3', type: 'mcq', source: '20 기말 6',
+        stem: '태음인 위완한증 온병 증례: 설사하고 입맛이 없어 ( )에 승마·황금을 가한 것을 먹였더니 변비가 생겨 ( )를 먹였더니 괜찮아졌다. 빈칸에 알맞은 조합은?',
+        options: ['태음조위탕 + 마황발표탕', '태음조위탕 + 갈근해기탕', '태음조위탕 + 갈근승기탕', '열다한소탕 + 갈근승기탕'],
+        answerIndex: 2,
+        answerText: '③ 태음조위탕 + 갈근승기탕',
+        evTitle: '★ 태음인 위완한증 · 한성 온병', evLoc: '[9주차 p.8~9, 10주차 p.1~2, 14주차 p.9~10]',
+        evidence: [
+          '한성 온병: <span class="hl-blue">태음조위탕 + 승마·황금(=승금조위탕)</span>.',
+          '치료 도중 <span class="hl-mark">변비 발생 시 → 갈근승기탕</span>.'
+        ]
+      },
+      {
+        id: 26, unit: 'u3', type: 'mcq', source: '15주차 퀴즈 5 / 21 기말 퀴즈 3',
+        stem: '태음인 50세 남자가 설사가 심해 병원에 왔다. 평소 목 안이 건조하고 얼굴이 창백하며 몸이 찬 편이다. 처음 투여하여야 하는 치방은?',
+        options: ['한다열소탕', '태음조위탕', '갈근부평탕', '청심연자탕'],
+        answerIndex: 0,
+        answerText: '① 한다열소탕 (21 퀴즈 4번)',
+        evTitle: '★ 태음인 위완한증 초기 설사', evLoc: '[9주차 p.8~9, 10주차 p.1~2, 14주차 p.9~10]',
+        evidence: [
+          '<span class="hl-blue">위완한증 초기 설사(변비 없음·창백·몸 참·인건조)</span> → <span class="hl-mark">한다열소탕</span> (병 풀린 후 조리=조리폐원탕).'
+        ]
+      },
+
+      // ==================== 4. 태음인 리병 · 범론 · 처방 (6) ====================
+      {
+        id: 27, unit: 'u4', type: 'short', source: '21 기말 주관식 1',
+        stem: '태음인 피부에 반점이 있고 갈근을 3돈 쓰는 처방은?',
+        acceptedAnswers: ['갈근해기탕'],
+        answerText: '갈근해기탕 (복기 추측 → 근거 확정)',
+        evTitle: '★ 태음인 양독발반', evLoc: '[9주차 p.10·12, 10주차 p.5, 11주차 p.1·4, 14주차 p.11]',
+        evidence: [
+          '얼굴·몸에 비단무늬 같은 붉은 반점, 인후통, 눈 충혈(표열 위주) → <span class="hl-mark">갈근해기탕(갈근 3돈)</span>, 흑노환.',
+          '<span class="hl-red">갈근승기탕과 구분:</span> 대변불통·냉수·섬어(리병 심화) = 갈근승기탕.'
+        ]
+      },
+      {
+        id: 28, unit: 'u4', type: 'mcq', source: '20 기말 9 / 21 기말 1',
+        stem: '다음 설명에 해당하는 병증은?',
+        box: '가. 태음인이 음수량에 비해 뇨량이 크게 늘어나는 경우(소갈병 범주).\n나. 상한론은 신기환이나 태음인은 열다한소탕 또는 청폐사간탕을 처방.',
+        options: ['양독조삽증', '음혈모갈증', '중소증', '식체비만증', '음일수이증'],
+        answerIndex: 4,
+        answerText: '⑤ 음일수이증',
+        evTitle: '★ 태음인 리병 — 음일수이증(飮一溲二證)', evLoc: '[9주차 p.11~12, 10주차 p.4~5, 14주차 p.11]',
+        evidence: [
+          '음수량 대비 소변량이 크게 증가하는 태음인 소갈(하소) 범주.',
+          '치방: <span class="hl-blue">열다한소탕, 청폐사간탕</span> (상한론 신기환 대응).'
+        ]
+      },
+      {
+        id: 29, unit: 'u4', type: 'mcq', source: '15주차 퀴즈 2 / 21 기말 퀴즈 5', trap: true,
+        stem: '태음인 40세 남자가 설사가 심하여 병원에 왔다. 체온은 37.5℃이고 얼굴이 붉고 물을 많이 마신다고 한다. 치방은?',
+        options: ['태음조위탕', '열다한소탕', '갈근나복자탕', '갈근해기탕'],
+        answerIndex: 2,
+        answerText: '③ 갈근나복자탕',
+        warning: '21 기말 퀴즈 캡처(③ 갈근해기탕)는 오답입니다! 열성 설사의 정답은 갈근나복자탕입니다.',
+        evTitle: '★ 태음인 범론 — 열성 설사', evLoc: '[9주차 p.13·16, 10주차 p.6·8~9]',
+        evidence: [
+          '태음인 설사 중 <span class="hl-mark">열증 양상(미열 37.5℃·안면 홍조·다음)</span> → <span class="hl-blue">갈근나복자탕</span>.'
+        ]
+      },
+      {
+        id: 30, unit: 'u4', type: 'short', source: '20 기말 11',
+        stem: '20대 태음인 여성. 설사, 부종이 있으며 추위를 많이 탄다. 치방은?',
+        acceptedAnswers: ['건율제조탕'],
+        answerText: '건율제조탕',
+        evTitle: '★ 태음인 범론 — 복창부종병', evLoc: '[9주차 p.13~14, 10주차 p.6~7]',
+        evidence: [
+          '태음인의 <span class="hl-mark">장기 설사 + 복창·부종 + 창백·오한(한증)</span> → <span class="hl-blue">건율제조탕</span>.',
+          '하지 림프부종 임상 치험례에서도 건율제조탕 활용.'
+        ]
+      },
+      {
+        id: 31, unit: 'u4', type: 'mcq', source: '15주차 퀴즈 10 / 21 기말 퀴즈 2', trap: true,
+        stem: '태음인 20세 여자가 몸이 붓는 증상으로 병원에 왔다. 오랫동안 설사를 앓았으며 배가 부풀어 오르고 피부가 창백하며 종종 추위를 느낀다. 치방은?',
+        options: ['갈근나복자탕', '태음조위탕', '건율제조탕', '갈근부평탕'],
+        answerIndex: 2,
+        answerText: '③ 건율제조탕',
+        warning: '21 기말 퀴즈 캡처(② 태음조위탕)는 오답입니다! 장기 설사·부종·오한에는 건율제조탕이 정답입니다.',
+        evTitle: '★ 태음인 범론 — 복창부종병', evLoc: '[9주차 p.13~14, 10주차 p.6~7]',
+        evidence: [
+          '태음인의 <span class="hl-mark">장기 설사 + 복창·부종 + 창백·오한(한증)</span> → <span class="hl-blue">건율제조탕</span>.'
+        ]
+      },
+      {
+        id: 32, unit: 'u4', type: 'mcq', source: '20 기말 12 / 21 기말 2', trap: true,
+        stem: '태음인 몽설에 대해 옳은 내용으로만 조합된 보기는?',
+        box: '가. 모려태과하고 사상무궁하여 나타난다.\n나. 한 달 내에 3~4회 있으면 허로중증이다.\n다. 대변이 하루 동안 불통하면 청폐사간탕을 사용한다.\n라. 대변이 원활하면 공진흑원단을 사용한다.',
+        options: ['가, 나', '가, 나, 다 (20 기말 12 원문 기준)', '가, 나, 라', '가, 나, 다, 라 (9·10주차 별도기재 복기)'],
+        answerIndex: 1,
+        acceptedIndices: [1, 3],
+        answerText: '복기본 충돌 주의: 가·나·다 (원문) / 가·나·다·라 (별도기재)',
+        warning: '11주차 p.2에 복기본 충돌이 명시되어 있어 ②·④ 모두 정답 인정 처리했습니다. 원문(대변 원활→열다한소탕+용골)과 복기 차이를 반드시 숙지하세요.',
+        evTitle: '★ 태음인 몽설병증 (13-37)', evLoc: '[9주차 p.14, 10주차 p.7, 11주차 p.1~2]',
+        evidence: [
+          '원인: <span class="hl-blue">謀慮太多·思想無窮</span>(가 참). 기준: <span class="hl-blue">1개월 3~4회 = 허로 중증</span>(나 참).',
+          '원문 치방: 대변 조삽 → <span class="hl-mark">열다한소탕+대황</span> / <span class="hl-red">대변 원활(조삽 無) → 열다한소탕+용골</span>. 허로 경향 현저 시 <span class="hl-blue">공진흑원단·녹용대보탕</span>.'
+        ]
+      },
+
+      // ==================== 5. 태양인 병증론 · 약물 · 완실무병 (7) ====================
+      {
+        id: 33, unit: 'u5', type: 'mcq', source: '20 기말 15',
+        stem: '태양인 내촉소장병에 대한 설명으로 옳은 것은?',
+        options: [
+          '해역증이다.',
+          '사지무력하다.',
+          '오가피장척탕을 쓴다.',
+          '심한 오한발열 등의 증상이 보이면 낫기 어렵다.',
+          '노심이 폭발하여 상초 위완의 호산지기가 태과한 것이다.'
+        ],
+        answerIndex: 4,
+        answerText: '⑤ 노심이 폭발하여 상초 위완의 호산지기가 태과한 것이다.',
+        evTitle: '★ 태양인 표리병 — 해역(외감요척) vs 열격(내촉소장)', evLoc: '[10주차 p.14~15, 11주차 p.7·9·15]',
+        evidence: [
+          '<span class="hl-blue">외감요척병(해역)</span>: 애심 손상, 하체 무력, <span class="hl-blue">오가피장척탕</span>. 심한 오한발열·신체동통은 표기가 충실해 오히려 쉽게 치료됨.',
+          '<span class="hl-blue">내촉소장병(열격반위)</span>: <span class="hl-mark">노심 폭발 → 상초 위완 호산지기 태과</span>, <span class="hl-blue">미후등식장탕</span>.'
+        ]
+      },
+      {
+        id: 34, unit: 'u5', type: 'mcq', source: '15주차 퀴즈 9 / 21 기말 퀴즈 1',
+        stem: '태양인의 해역이나 열격병증에 대해 틀린 것은?',
+        options: [
+          '열격증에 음식을 받아들이지 못하고 다시 토해낸다',
+          '사람들이 예사로운 병증으로 간주한다',
+          '해역과 열격을 겸하면 중증으로 위험이 심하다',
+          '병리가 어느 정도 완성되기 전에도 외적으로 증상이 표현된다'
+        ],
+        answerIndex: 3,
+        answerText: '④ 병리가 어느 정도 완성되기 전에도 외적으로 증상이 표현된다 (21 퀴즈 1번)',
+        evTitle: '★ 태양인 해역·열격 병리 진행', evLoc: '[10주차 p.14~15, 11주차 p.7·9·15]',
+        evidence: [
+          '<span class="hl-mark">병리가 완성되기 전에는 기거·음식이 평상시와 같아</span> 외적 증상이 잘 안 드러나 예사로운 병으로 간주되기 쉬움.'
+        ]
+      },
+      {
+        id: 35, unit: 'u5', type: 'mcq', source: '15주차 퀴즈 6 / 21 기말 퀴즈 9',
+        stem: '태양인에 대한 설명으로 틀린 것은?',
+        options: [
+          '폐대하여 슬픔에 빠지기 쉽다',
+          '요척이 사기를 받아들이기 쉬움',
+          '폐의 호산지기가 성하고 간의 흡취지기가 부족',
+          '상체는 풀린 것 같고 하체는 완건하다'
+        ],
+        answerIndex: 3,
+        answerText: '④ 상체는 풀린 것 같고 하체는 완건하다 (21 퀴즈 3번)',
+        evTitle: '★ 태양인 체형 및 장리', evLoc: '[10주차 p.14~15, 11주차 p.7·9]',
+        evidence: [
+          '폐대간소(호산 성·흡취 부족), <span class="hl-red">상체가 실하고 하체가 약함</span> (④는 반대로 서술되어 오답).'
+        ]
+      },
+      {
+        id: 36, unit: 'u5', type: 'mcq', source: '15주차 퀴즈 1 / 21 기말 퀴즈 7', trap: true,
+        stem: '태양인의 완실무병에 대해 틀린 것은?',
+        options: [
+          '얼굴은 흰 것이 좋다',
+          '鳩尾 아래에 뭉친 것이 있으면 좋다',
+          '소변은 많고 자주 봐야 좋다',
+          '기육은 마른 것이 좋다'
+        ],
+        answerIndex: 1,
+        answerText: '② 鳩尾 아래에 뭉친 것이 있으면 좋다',
+        warning: '21 기말 퀴즈 캡처(④)는 오답입니다! 鳩尾(명치) 아래에 뭉친 것이 없어야 완실무병입니다.',
+        evTitle: '★ 태양인 완실무병', evLoc: '[10주차 p.14~15, 11주차 p.9·14]',
+        evidence: [
+          '완실무병: 얼굴 희고, 기육 마르고, 소변 많고 자주 보며, <span class="hl-mark">鳩尾(명치) 아래 뭉친 것이 없어야</span> 하고, <span class="hl-mark">대변이 매끄럽고 굵고 많아야</span> 좋음.'
+        ]
+      },
+      {
+        id: 37, unit: 'u5', type: 'mcq', source: '15주차 퀴즈 4 / 21 기말 퀴즈 8', trap: true,
+        stem: '음식을 먹으면 위완이 치받치면서 아프고 자주 토하며 평소 입안에 침이 잘 고이는 체질(태양인)에 대한 설명으로 옳은 것은?',
+        options: [
+          '대변이 매끄럽고 크고 많아야 좋다',
+          '대변이 양의 똥과 같은 경우는 반드시 고친다',
+          '해역이 열격보다 더욱 중하다',
+          '애심에 손상받은 것이 노심에 손상받은 것보다 더욱 중하다'
+        ],
+        answerIndex: 0,
+        answerText: '① 대변이 매끄럽고 크고 많아야 좋다',
+        warning: '21 기말 퀴즈 캡처(① 애심)는 오답입니다! 노심 손상(열격)이 애심 손상(해역)보다 더 중하며, 대변이 매끄럽고 크고 많아야 좋습니다.',
+        evTitle: '★ 태양인 완실무병 및 경중', evLoc: '[10주차 p.14~15, 11주차 p.9·14]',
+        evidence: [
+          '완실무병: <span class="hl-mark">대변이 매끄럽고 굵고 많아야</span> 좋음. 대변이 양의 똥(澁) 같으면 난치.',
+          '<span class="hl-blue">열격(노심 손상) &gt; 해역(애심 손상)</span>이 더 중함.'
+        ]
+      },
+      {
+        id: 38, unit: 'u5', type: 'short', source: '20 기말 주관식 5 / 21 기말 주관식 2',
+        stem: '다음 보기의 약재 중 태양인 약재가 아닌 것을 모두 고르시오.',
+        box: '보기: 갈근, 오가피, 앵도육, 목통, 미후도, 노근',
+        acceptedAnswers: ['갈근목통', '목통갈근'],
+        answerText: '갈근, 목통',
+        evTitle: '★ 태양인 약물 (초본권 10개 + 기타)', evLoc: '[9주차 p.12, 10주차 p.15, 11주차 p.11·13]',
+        evidence: [
+          '태양인 약재: <span class="hl-blue">오가피·송절</span>(해역), <span class="hl-blue">목과·포도근·미후도·노근·방합·즉어·순·교맥·저두강·앵도육</span>.',
+          '<span class="hl-mark">갈근 = 태음인 약재 / 목통 = 소양인 약재</span>.'
+        ]
+      },
+      {
+        id: 39, unit: 'u5', type: 'mcq', source: '15주차 퀴즈 8 / 21 기말 퀴즈 10', trap: true,
+        stem: '태양인의 외감요척병에 쓰는 약재로 嘔噦을 멈추게 하는 것은?',
+        options: ['방합', '교맥', '모과', '저두강'],
+        answerIndex: 2,
+        answerText: '③ 모과 (21 퀴즈 1번)',
+        warning: '11주차 p.11 원문 표상 木瓜=止嘔逆(구역), 葡萄根=止嘔噦(딸꾹질)이나 보기에 포도근이 없어 퀴즈 정답표상 모과가 정답입니다.',
+        evTitle: '★ 태양인 약물 — 목과 vs 포도근', evLoc: '[11주차 p.11]',
+        evidence: [
+          '<span class="hl-blue">木瓜=止嘔逆(구역)</span>, <span class="hl-blue">葡萄根=止嘔噦(딸꾹질)</span>.',
+          '본 퀴즈 보기에는 포도근이 없으므로 퀴즈 정답표 기준 <span class="hl-mark">모과</span> 선택.'
+        ]
+      },
+
+      // ==================== 6. 약물 방제론 및 사상인 임상질환 (2) ====================
+      {
+        id: 40, unit: 'u6', type: 'mcq', source: '15주차 퀴즈 3',
+        stem: '사상의학에서 우황, 웅담, 사향, 마황, 행인, 산약, 길경의 공통적인 작용은?',
+        options: ['색(塞)', '강(降)', '승(升)', '통(通)'],
+        answerIndex: 3,
+        answerText: '④ 통(通)',
+        evTitle: '★ 약물 방제론 — 승강통색지제', evLoc: '[11주차 p.12]',
+        evidence: [
+          '소음인 비약(升): 관계·부자·인삼·백출 등 / 소양인 신약(降): 지황·석고·택사·산수 등.',
+          '<span class="hl-mark">태음인 폐약(通): 우황·웅담·사향·마황·행인·산약·길경·황금·조각</span>.',
+          '태양인 간약(塞): 교맥·포도·오가피·미후도 등.'
+        ]
+      },
+      {
+        id: 41, unit: 'u6', type: 'mcq', source: '15주차 퀴즈 7 / 21 기말 퀴즈 4',
+        stem: '감기에 대한 태음인의 체질병증 진단에 대해 틀린 것은?',
+        options: [
+          '태음인의 결해를 胸결해라 한다',
+          '천식 증상에는 마황정천탕을 처방한다',
+          '힘을 써서 기침을 하면서 가래를 뱉으려고 하여도 잘 떨어져 나오지 않기도 하면 結咳라 한다',
+          '태음인은 폐기의 부족으로 기침이 발생한다'
+        ],
+        answerIndex: 0,
+        answerText: '① 태음인의 결해를 胸결해라 한다',
+        evTitle: '★ 사상인 감기 — 결해(結咳) 감별', evLoc: '[11주차 p.17]',
+        evidence: [
+          '<span class="hl-mark">소음인 = 胸결해 / 태음인 = 陷결해</span> (폐기 부족으로 기침, 천식 시 마황정천탕).'
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'sasang2_quiz_state_v1';
+    const CIRCLED = ['①', '②', '③', '④', '⑤'];
+
+    const state = {
+      mode: 'study', // 'study' | 'exam'
+      examSubmitted: false,
+      filter: 'all', // 'all' | 'u1'..'u6' | 'wrong' | 'bookmark' | 'trap'
+      order: QUESTIONS.map(q => q.id),
+      currentIdx: 0,
+      showingSummary: false,
+      // answers[qId] = { type, selectedIndex?, text?, isCorrect: boolean, revealed?: boolean }
+      answers: {},
+      bookmarks: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.answers && typeof parsed.answers === 'object') state.answers = parsed.answers;
+          if (parsed.bookmarks && typeof parsed.bookmarks === 'object') state.bookmarks = parsed.bookmarks;
+        }
+      } catch (e) {
+        // Storage unavailable in restricted sandbox
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          bookmarks: state.bookmarks
+        }));
+      } catch (e) {
+        // Ignore storage write errors
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\s,·ㆍ/()\-–—.]/g, '')
+        .trim();
+    }
+
+    function getFilteredIds() {
+      return state.order.filter(id => {
+        const q = QUESTIONS.find(item => item.id === id);
+        if (!q) return false;
+        if (state.filter === 'all') return true;
+        if (state.filter === 'wrong') return state.answers[id] && !state.answers[id].isCorrect;
+        if (state.filter === 'bookmark') return !!state.bookmarks[id];
+        if (state.filter === 'trap') return !!q.trap;
+        return q.unit === state.filter;
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function getUnitName(unitId) {
+      const u = UNITS.find(item => item.id === unitId);
+      return u ? u.name : '';
+    }
+
+    function countCorrect() {
+      return Object.values(state.answers).filter(a => a && a.isCorrect).length;
+    }
+
+    function countWrong() {
+      return Object.values(state.answers).filter(a => a && !a.isCorrect).length;
+    }
+
+    function countBookmarks() {
+      return Object.values(state.bookmarks).filter(Boolean).length;
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById('filter-bar');
+      const items = [
+        { id: 'all', label: `전체 (${QUESTIONS.length})` },
+        ...UNITS.map(u => ({
+          id: u.id,
+          label: `${u.short} (${QUESTIONS.filter(q => q.unit === u.id).length})`
+        })),
+        { id: 'trap', label: `함정·충돌 (${QUESTIONS.filter(q => q.trap).length})` },
+        { id: 'wrong', label: `오답 (${countWrong()})` },
+        { id: 'bookmark', label: `★ 북마크 (${countBookmarks()})` }
+      ];
+
+      bar.innerHTML = items.map(item => {
+        const active = state.filter === item.id;
+        const cls = active
+          ? 'bg-indigo-900 text-white border-indigo-900 shadow-xs'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900';
+        return `<button type="button" data-filter="${item.id}" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition ${cls}">${item.label}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          state.currentIdx = 0;
+          state.showingSummary = false;
+          render();
+        });
+      });
+    }
+
+    function renderModeToggle() {
+      const studyBtn = document.getElementById('mode-study-btn');
+      const examBtn = document.getElementById('mode-exam-btn');
+      if (state.mode === 'study') {
+        studyBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-900 shadow-sm transition';
+        examBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      } else {
+        examBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white text-indigo-900 shadow-sm transition';
+        studyBtn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function renderNavigator(filteredIds) {
+      const grid = document.getElementById('question-grid');
+      document.getElementById('nav-count-label').textContent = `${filteredIds.length}문항`;
+
+      if (filteredIds.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-4 text-center">문항 없음</div>';
+        return;
+      }
+
+      grid.innerHTML = filteredIds.map((qId, idx) => {
+        const ans = state.answers[qId];
+        const isCurrent = !state.showingSummary && idx === state.currentIdx;
+        const isBookmarked = !!state.bookmarks[qId];
+        const showGraded = state.mode === 'study' || state.examSubmitted;
+
+        let colorCls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        if (ans) {
+          if (showGraded) {
+            colorCls = ans.isCorrect
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else {
+            colorCls = 'bg-indigo-100 text-indigo-900 border-indigo-300';
+          }
+        }
+        const ringCls = isCurrent ? 'ring-2 ring-indigo-600 ring-offset-1 font-extrabold' : 'font-semibold';
+        const starHtml = isBookmarked
+          ? '<span class="absolute -top-1 -right-1 text-[10px] text-amber-400 drop-shadow-xs">★</span>'
+          : '';
+        return `<button type="button" data-nav-idx="${idx}" class="nav-cell relative h-8 rounded-lg border text-xs flex items-center justify-center transition ${colorCls} ${ringCls}">${idx + 1}${starHtml}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('.nav-cell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIdx = Number(btn.dataset.navIdx);
+          state.showingSummary = false;
+          render();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const total = QUESTIONS.length;
+      const answered = Object.keys(state.answers).length;
+      const correct = countCorrect();
+      const wrong = countWrong();
+      const rate = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      document.getElementById('sum-answered').textContent = `${answered} / ${total}`;
+      document.getElementById('sum-correct').textContent = String(correct);
+      document.getElementById('sum-wrong').textContent = String(wrong);
+      document.getElementById('sum-rate').textContent = `${rate}%`;
+
+      const unitList = document.getElementById('unit-stats-list');
+      unitList.innerHTML = UNITS.map(u => {
+        const qs = QUESTIONS.filter(q => q.unit === u.id);
+        const solved = qs.filter(q => state.answers[q.id]).length;
+        const ok = qs.filter(q => state.answers[q.id] && state.answers[q.id].isCorrect).length;
+        const pct = solved > 0 ? Math.round((ok / solved) * 100) : 0;
+        const barColor = solved === 0 ? 'bg-slate-200' : pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">${u.name}</span>
+              <span class="text-slate-500">${ok}/${solved} 정답 (전체 ${qs.length}문항 · ${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function evaluateMcq(q, idx) {
+      const accepted = q.acceptedIndices || [q.answerIndex];
+      const isCorrect = accepted.includes(idx);
+      state.answers[q.id] = { type: 'mcq', selectedIndex: idx, isCorrect };
+      saveState();
+      render();
+    }
+
+    function evaluateShort(q, rawInput, revealedOnly) {
+      const norm = normalizeText(rawInput);
+      const isCorrect = !revealedOnly && norm.length > 0 && q.acceptedAnswers.some(ans => normalizeText(ans) === norm);
+      state.answers[q.id] = {
+        type: 'short',
+        text: rawInput.trim(),
+        isCorrect,
+        revealed: !!revealedOnly
+      };
+      saveState();
+      render();
+    }
+
+    function renderQuestion(filteredIds) {
+      const emptyEl = document.getElementById('empty-state');
+      const cardEl = document.getElementById('question-card');
+      const progressLabel = document.getElementById('progress-label');
+      const progressBar = document.getElementById('progress-bar');
+
+      const showGraded = state.mode === 'study' || state.examSubmitted;
+      document.getElementById('score-correct').textContent = showGraded ? `정답 ${countCorrect()}` : `풀이 ${Object.keys(state.answers).length}`;
+      document.getElementById('score-wrong').textContent = showGraded ? `오답 ${countWrong()}` : '채점 대기';
+      document.getElementById('score-bookmark').textContent = `★ ${countBookmarks()}`;
+
+      if (filteredIds.length === 0) {
+        emptyEl.classList.remove('hidden');
+        cardEl.classList.add('hidden');
+        progressLabel.textContent = '문항 0 / 0';
+        progressBar.style.width = '0%';
+        const title = state.filter === 'wrong'
+          ? '현재 오답 문항이 없습니다.'
+          : state.filter === 'bookmark'
+          ? '북마크한 문항이 아직 없습니다.'
+          : '해당 조건의 문항이 없습니다.';
+        document.getElementById('empty-state-title').textContent = title;
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+
+      if (state.currentIdx >= filteredIds.length) state.currentIdx = filteredIds.length - 1;
+      if (state.currentIdx < 0) state.currentIdx = 0;
+
+      const qId = filteredIds[state.currentIdx];
+      const q = QUESTIONS.find(item => item.id === qId);
+      const ans = state.answers[q.id];
+
+      progressLabel.textContent = `문항 ${state.currentIdx + 1} / ${filteredIds.length}`;
+      progressBar.style.width = `${Math.round(((state.currentIdx + 1) / filteredIds.length) * 100)}%`;
+
+      document.getElementById('q-unit-badge').textContent = getUnitName(q.unit);
+      document.getElementById('q-source-badge').textContent = q.source;
+      document.getElementById('q-type-badge').textContent = q.type === 'mcq' ? '객관식' : '주관식';
+      document.getElementById('q-trap-badge').classList.toggle('hidden', !q.trap);
+
+      // Bookmark icon
+      const bmBtn = document.getElementById('bookmark-btn');
+      const bmIcon = document.getElementById('bookmark-icon');
+      const isBm = !!state.bookmarks[q.id];
+      bmBtn.classList.toggle('text-amber-500', isBm);
+      bmBtn.classList.toggle('border-amber-300', isBm);
+      bmBtn.classList.toggle('bg-amber-50', isBm);
+      bmBtn.classList.toggle('text-slate-400', !isBm);
+      bmIcon.setAttribute('fill', isBm ? 'currentColor' : 'none');
+
+      // Stem & Box
+      document.getElementById('q-stem').textContent = `${state.currentIdx + 1}. ${q.stem}`;
+      const boxEl = document.getElementById('q-box');
+      if (q.box) {
+        boxEl.textContent = q.box;
+        boxEl.classList.remove('hidden');
+      } else {
+        boxEl.classList.add('hidden');
+      }
+
+      // Options or Short Answer
+      const mcqEl = document.getElementById('mcq-container');
+      const shortEl = document.getElementById('short-container');
+      const selfGradeEl = document.getElementById('self-grade-bar');
+
+      if (q.type === 'mcq') {
+        mcqEl.classList.remove('hidden');
+        shortEl.classList.add('hidden');
+        selfGradeEl.classList.add('hidden');
+
+        const accepted = q.acceptedIndices || [q.answerIndex];
+        mcqEl.innerHTML = q.options.map((opt, idx) => {
+          let cls = 'border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40';
+          let badgeCls = 'bg-slate-100 text-slate-600';
+
+          if (ans) {
+            if (showGraded) {
+              const isSelected = ans.selectedIndex === idx;
+              const isRightOpt = accepted.includes(idx);
+              if (isRightOpt) {
+                cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                badgeCls = 'bg-emerald-600 text-white';
+              } else if (isSelected && !isRightOpt) {
+                cls = 'border-rose-500 bg-rose-50 text-rose-950';
+                badgeCls = 'bg-rose-600 text-white';
+              } else {
+                cls = 'border-slate-200 bg-slate-50/70 text-slate-500';
+              }
+            } else if (ans.selectedIndex === idx) {
+              cls = 'border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold';
+              badgeCls = 'bg-indigo-700 text-white';
+            }
+          }
+
+          return `
+            <button type="button" data-opt-idx="${idx}" class="option-btn w-full text-left px-4 py-3 rounded-xl border flex items-start gap-3 text-sm sm:text-base ${cls}">
+              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${CIRCLED[idx] || (idx + 1)}</span>
+              <span class="leading-snug">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        mcqEl.querySelectorAll('.option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            evaluateMcq(q, Number(btn.dataset.optIdx));
+          });
+        });
+      } else {
+        mcqEl.classList.add('hidden');
+        shortEl.classList.remove('hidden');
+        const inputEl = document.getElementById('short-input');
+        inputEl.value = ans && ans.text ? ans.text : '';
+        if (ans && showGraded && !ans.isCorrect) {
+          selfGradeEl.classList.remove('hidden');
+        } else {
+          selfGradeEl.classList.add('hidden');
+        }
+      }
+
+      // Feedback & Evidence
+      const fbEl = document.getElementById('feedback-box');
+      if (ans && showGraded) {
+        fbEl.classList.remove('hidden');
+        fbEl.className = ans.isCorrect
+          ? 'mt-5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 fade-in'
+          : 'mt-5 rounded-xl border border-rose-200 bg-rose-50/50 p-4 fade-in';
+
+        const statusBadge = document.getElementById('feedback-status-badge');
+        statusBadge.textContent = ans.isCorrect ? '정답' : '오답';
+        statusBadge.className = ans.isCorrect
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white';
+
+        document.getElementById('feedback-answer-text').textContent = `정답: ${q.answerText}`;
+
+        const warnEl = document.getElementById('feedback-warning');
+        if (q.warning) {
+          warnEl.textContent = `주의: ${q.warning}`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        document.getElementById('evidence-title').textContent = q.evTitle;
+        document.getElementById('evidence-loc').textContent = q.evLoc;
+        document.getElementById('evidence-list').innerHTML = q.evidence.map(line => `<li>${line}</li>`).join('');
+      } else {
+        fbEl.classList.add('hidden');
+      }
+
+      // Prev / Next / Exam Finish buttons
+      document.getElementById('prev-btn').disabled = state.currentIdx <= 0;
+      document.getElementById('next-btn').disabled = state.currentIdx >= filteredIds.length - 1;
+      const finishBtn = document.getElementById('exam-finish-btn');
+      if (state.mode === 'exam' && !state.examSubmitted) {
+        finishBtn.classList.remove('hidden');
+      } else {
+        finishBtn.classList.add('hidden');
+      }
+    }
+
+    function render() {
+      const filteredIds = getFilteredIds();
+      renderModeToggle();
+      renderFilterBar();
+      renderNavigator(filteredIds);
+
+      const quizView = document.getElementById('quiz-view');
+      const summaryView = document.getElementById('summary-view');
+      if (state.showingSummary) {
+        quizView.classList.add('hidden');
+        summaryView.classList.remove('hidden');
+        renderSummary();
+      } else {
+        summaryView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        renderQuestion(filteredIds);
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('mode-study-btn').addEventListener('click', () => {
+      state.mode = 'study';
+      state.examSubmitted = false;
+      state.showingSummary = false;
+      showToast('학습 모드: 선택 즉시 정답과 써머리 근거를 확인합니다.');
+      render();
+    });
+
+    document.getElementById('mode-exam-btn').addEventListener('click', () => {
+      state.mode = 'exam';
+      state.examSubmitted = false;
+      state.showingSummary = false;
+      showToast('실전 모드: 모두 푼 뒤 [채점하기]로 한 번에 확인하세요.');
+      render();
+    });
+
+    document.getElementById('shuffle-btn').addEventListener('click', () => {
+      for (let i = state.order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.order[i], state.order[j]] = [state.order[j], state.order[i]];
+      }
+      state.currentIdx = 0;
+      state.showingSummary = false;
+      showToast('문항 순서를 무작위로 섞었습니다.');
+      render();
+    });
+
+    document.getElementById('summary-open-btn').addEventListener('click', () => {
+      state.showingSummary = !state.showingSummary;
+      render();
+    });
+
+    document.getElementById('summary-back-btn').addEventListener('click', () => {
+      state.showingSummary = false;
+      render();
+    });
+
+    document.getElementById('empty-reset-filter-btn').addEventListener('click', () => {
+      state.filter = 'all';
+      state.currentIdx = 0;
+      render();
+    });
+
+    document.getElementById('bookmark-btn').addEventListener('click', () => {
+      const filteredIds = getFilteredIds();
+      const qId = filteredIds[state.currentIdx];
+      if (!qId) return;
+      state.bookmarks[qId] = !state.bookmarks[qId];
+      saveState();
+      showToast(state.bookmarks[qId] ? '북마크에 저장했습니다.' : '북마크를 해제했습니다.');
+      render();
+    });
+
+    document.getElementById('short-submit-btn').addEventListener('click', () => {
+      const filteredIds = getFilteredIds();
+      const q = QUESTIONS.find(item => item.id === filteredIds[state.currentIdx]);
+      if (!q || q.type !== 'short') return;
+      const val = document.getElementById('short-input').value;
+      if (!val.trim()) {
+        showToast('정답을 입력하거나 [정답 바로 보기]를 눌러주세요.');
+        return;
+      }
+      evaluateShort(q, val, false);
+    });
+
+    document.getElementById('short-reveal-btn').addEventListener('click', () => {
+      const filteredIds = getFilteredIds();
+      const q = QUESTIONS.find(item => item.id === filteredIds[state.currentIdx]);
+      if (!q || q.type !== 'short') return;
+      const val = document.getElementById('short-input').value;
+      evaluateShort(q, val, true);
+    });
+
+    document.getElementById('short-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('short-submit-btn').click();
+      }
+    });
+
+    document.getElementById('self-mark-correct-btn').addEventListener('click', () => {
+      const filteredIds = getFilteredIds();
+      const qId = filteredIds[state.currentIdx];
+      if (qId && state.answers[qId]) {
+        state.answers[qId].isCorrect = true;
+        saveState();
+        showToast('자가 채점으로 정답 처리했습니다.');
+        render();
+      }
+    });
+
+    document.getElementById('self-mark-wrong-btn').addEventListener('click', () => {
+      document.getElementById('self-grade-bar').classList.add('hidden');
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      if (state.currentIdx > 0) {
+        state.currentIdx--;
+        render();
+      }
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      const filteredIds = getFilteredIds();
+      if (state.currentIdx < filteredIds.length - 1) {
+        state.currentIdx++;
+        render();
+      }
+    });
+
+    document.getElementById('exam-finish-btn').addEventListener('click', () => {
+      state.examSubmitted = true;
+      state.showingSummary = true;
+      showToast('실전 모드 채점이 완료되었습니다.');
+      render();
+    });
+
+    document.getElementById('retry-wrong-btn').addEventListener('click', () => {
+      state.filter = 'wrong';
+      state.currentIdx = 0;
+      state.showingSummary = false;
+      state.mode = 'study';
+      render();
+    });
+
+    document.getElementById('retry-bookmark-btn').addEventListener('click', () => {
+      state.filter = 'bookmark';
+      state.currentIdx = 0;
+      state.showingSummary = false;
+      state.mode = 'study';
+      render();
+    });
+
+    document.getElementById('retry-trap-btn').addEventListener('click', () => {
+      state.filter = 'trap';
+      state.currentIdx = 0;
+      state.showingSummary = false;
+      state.mode = 'study';
+      render();
+    });
+
+    // Reset Modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('reset-open-btn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+    });
+    document.getElementById('reset-cancel-btn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+    });
+    document.getElementById('reset-answers-only-btn').addEventListener('click', () => {
+      state.answers = {};
+      state.examSubmitted = false;
+      state.currentIdx = 0;
+      state.showingSummary = false;
+      saveState();
+      resetModal.classList.add('hidden');
+      showToast('풀이 기록을 초기화했습니다.');
+      render();
+    });
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      state.answers = {};
+      state.bookmarks = {};
+      state.examSubmitted = false;
+      state.currentIdx = 0;
+      state.showingSummary = false;
+      saveState();
+      resetModal.classList.add('hidden');
+      showToast('풀이 기록과 북마크를 모두 초기화했습니다.');
+      render();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (state.showingSummary || !resetModal.classList.contains('hidden')) return;
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      const filteredIds = getFilteredIds();
+      const q = QUESTIONS.find(item => item.id === filteredIds[state.currentIdx]);
+      if (!q) return;
+
+      if (e.key === 'ArrowLeft' && state.currentIdx > 0) {
+        state.currentIdx--;
+        render();
+      } else if (e.key === 'ArrowRight' && state.currentIdx < filteredIds.length - 1) {
+        state.currentIdx++;
+        render();
+      } else if (e.key === 'Enter' && state.currentIdx < filteredIds.length - 1) {
+        state.currentIdx++;
+        render();
+      } else if (q.type === 'mcq' && ['1', '2', '3', '4', '5'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < q.options.length) evaluateMcq(q, idx);
+      }
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
